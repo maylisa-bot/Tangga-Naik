@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ular Tangga Trigonometri</title>
+<style>
+:root{--b:#1457c8;--d:#0b2e6f;--m:#e3efff;--y:#ffd233}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Trebuchet MS",Verdana,sans-serif;background:var(--b);color:var(--d);padding:10px}
+header{text-align:center;color:#fff;margin-bottom:10px}
+h1{font-size:clamp(20px,4vw,34px)}header p{color:var(--y);font-weight:bold}
+main{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;align-items:flex-start}
+#board{position:relative;width:min(100%,84vh,680px);min-width:280px;aspect-ratio:1;border:5px solid var(--y);border-radius:10px;background:#fff;overflow:hidden}
+#cells{display:grid;grid-template:repeat(10,1fr)/repeat(10,1fr);width:100%;height:100%}
+.c{background:#fff;font-size:clamp(9px,1.8vw,14px);font-weight:bold;padding:2px}
+.c.a{background:var(--m)}.c.f{background:var(--y)}
+#board svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.p{position:absolute;width:6.4%;height:6.4%;display:flex;align-items:center;justify-content:center;border-radius:50%;border:2px solid #fff;color:#fff;font-weight:bold;font-size:clamp(9px,2vw,15px);background:#e5383b;box-shadow:0 2px 5px #0008;transition:left .25s,top .25s}
+.p.p1{background:#7b2cbf}
+aside,.box{background:#fff;border-radius:16px;padding:16px}
+aside{width:min(100%,300px);text-align:center}
+button{font:inherit;font-weight:bold;border:0;border-radius:10px;padding:11px 16px;margin:4px;background:var(--b);color:#fff;cursor:pointer}
+button.y{background:var(--y);color:var(--d)}
+button:disabled{opacity:.5;cursor:default}
+button:focus-visible{outline:3px solid #f77f00}
+.pl{display:flex;justify-content:space-between;text-align:left;border:3px solid var(--m);border-radius:10px;padding:8px;margin-bottom:6px}
+.pl.on{border-color:var(--y);background:#fff9df}
+#die{width:84px;height:84px;margin:10px auto;border:4px solid var(--d);border-radius:18px;display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);padding:8px}
+#die i{width:13px;height:13px;border-radius:50%;place-self:center}#die i.on{background:var(--d)}
+#die.roll{animation:r .25s linear infinite}@keyframes r{to{transform:rotate(360deg)}}
+#msg{min-height:3.2em;margin:8px 0;font-weight:bold}
+.o{position:fixed;inset:0;background:#06193dcc;display:none;align-items:center;justify-content:center;padding:12px;z-index:5}
+.o.show{display:flex}#materi{z-index:9}
+.box{width:min(100%,540px);max-height:94vh;overflow:auto;text-align:center;line-height:1.5}
+#opts button{display:block;width:100%;margin:7px 0;background:var(--m);color:var(--d);text-align:left;opacity:1}
+#opts button.ok{background:#b7efc5}#opts button.no{background:#ffc2c2}
+.left{text-align:left}.left h3{margin:14px 0 4px;color:var(--b)}
+table{width:100%;border-collapse:collapse;text-align:center;font-size:14px}td,th{border:1px solid var(--b);padding:4px 2px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header><h1>🐍 ULAR TANGGA TRIGONOMETRI 🪜</h1><p>Petualangan Matematika Kelas 10</p></header>
+<main>
+<div id="board"><div id="cells"></div><svg id="art" viewBox="0 0 100 100"></svg></div>
+<aside>
+<div id="players"></div>
+<div id="die" aria-label="Dadu"></div>
+<button class="y" id="roll">🎲 Lempar dadu</button>
+<p id="msg" aria-live="polite"></p>
+<button onclick="show('materi')">📘 Materi</button>
+<button onclick="show('start')">🔁 Ulang permainan</button>
+</aside>
+</main>
+
+<div class="o show" id="start"><div class="box">
+<h2>Siap berpetualang? 🚀</h2>
+<p class="left">• Lempar dadu dan capai kotak 100.<br>• Kaki tangga membawamu naik, kepala ular membuatmu turun.<br>• Setelah bergerak, jawab soal. Benar: +10 poin.<br>• Salah: kerjakan soal tantangan. Jika salah lagi, kehilangan 1 giliran (2 pemain) atau mundur 3 kotak (1 pemain).</p>
+<button class="y" onclick="start(1)">Mulai 1 pemain</button><button class="y" onclick="start(2)">Mulai 2 pemain</button><br>
+<button onclick="show('materi')">📘 Pelajari materi</button>
+</div></div>
+
+<div class="o" id="quiz"><div class="box">
+<h3 id="qh"></h3><p id="qt" style="font-size:18px;margin:10px 0"></p>
+<div id="opts"></div><p id="ex" aria-live="polite"></p>
+<button class="y" id="next">Lanjut</button>
+</div></div>
+
+<div class="o" id="win"><div class="box">
+<div style="font-size:60px">🏆🎉</div><h2 id="wt"></h2><p id="ws"></p>
+<button class="y" id="again">Main lagi</button>
+</div></div>
+
+<div class="o" id="materi"><div class="box left">
+<h2>📘 Materi Trigonometri</h2>
+<h3>Pengertian</h3><p>Trigonometri adalah cabang matematika yang mempelajari hubungan antara sudut dan panjang sisi segitiga.</p>
+<h3>Segitiga siku-siku</h3>
+<svg viewBox="0 0 220 130" width="100%" style="max-width:300px" font-size="11" fill="#0b2e6f">
+<path d="M20 105H170V20Z" fill="#e3efff" stroke="#1457c8" stroke-width="3"/><path d="M158 105V93H170" fill="none" stroke="#1457c8"/>
+<text x="44" y="101">θ</text><text x="65" y="121">samping</text><text x="175" y="65">depan</text><text x="55" y="55">miring</text></svg>
+<p><b>Depan</b>: sisi di hadapan sudut θ. <b>Samping</b>: sisi yang menempel pada θ (bukan sisi miring). <b>Miring</b>: sisi terpanjang, di hadapan sudut 90°. Berlaku miring² = depan² + samping².</p>
+<h3>Rumus</h3><p>sin θ = depan / miring<br>cos θ = samping / miring<br>tan θ = depan / samping = sin θ / cos θ</p>
+<h3>Sudut istimewa</h3>
+<table><tr><th>θ</th><th>0°</th><th>30°</th><th>45°</th><th>60°</th><th>90°</th></tr>
+<tr><th>sin</th><td>0</td><td>½</td><td>½√2</td><td>½√3</td><td>1</td></tr>
+<tr><th>cos</th><td>1</td><td>½√3</td><td>½√2</td><td>½</td><td>0</td></tr>
+<tr><th>tan</th><td>0</td><td>⅓√3</td><td>1</td><td>√3</td><td>tak terdefinisi</td></tr></table>
+<h3>Contoh 1</h3><p>Depan = 6, miring = 10. Tentukan sin θ dan cos θ.<br><b>Pembahasan:</b> samping = √(100 − 36) = 8. Jadi sin θ = 6/10 = 3/5 dan cos θ = 8/10 = 4/5.</p>
+<h3>Contoh 2</h3><p>Tangga 4 m bersandar di dinding dan membentuk sudut 30° dengan lantai. Berapa tinggi ujung tangga?<br><b>Pembahasan:</b> tinggi = 4 × sin 30° = 4 × ½ = 2 m.</p>
+<h3>Contoh 3</h3><p>Hitung sin 30° + cos 60°.<br><b>Pembahasan:</b> ½ + ½ = 1.</p>
+<button class="y" onclick="hide('materi')">Tutup materi</button>
+</div></div>
+
+<script>
+// [soal, jawaban benar, pengecoh, pengecoh, pengecoh, pembahasan]
+const Q=[
+["Apa kepanjangan dari sin?","Sinus","Sinar","Sinopsis","Sinkron","sin adalah singkatan dari sinus."],
+["Sisi depan = 3, sisi miring = 5. Nilai sin θ?","3/5","4/5","3/4","5/3","sin = depan/miring = 3/5."],
+["Sisi samping = 4, sisi miring = 5. Nilai cos θ?","4/5","3/5","4/3","5/4","cos = samping/miring = 4/5."],
+["Nilai tan 45°?","1","0","√3","½","Pada 45°, depan = samping, jadi tan = 1."],
+["Nilai sin 30°?","½","½√3","½√2","1","sin 30° = ½."],
+["Nilai cos 60°?","½","½√3","0","1","cos 60° = ½."],
+["Nilai sin 90°?","1","0","½","tak terdefinisi","sin 90° = 1."],
+["Nilai cos 0°?","1","0","½","-1","cos 0° = 1."],
+["Sisi terpanjang segitiga siku-siku disebut…","sisi miring","sisi depan","sisi samping","sisi alas","Sisi miring berada di hadapan sudut 90°."],
+["Sisi di hadapan sudut θ disebut…","sisi depan","sisi samping","sisi miring","sisi tegak lurus","Sisi di hadapan θ adalah sisi depan."],
+["Perbandingan untuk tan θ adalah…","depan/samping","samping/depan","depan/miring","samping/miring","tan = depan/samping."],
+["Perbandingan untuk cos θ adalah…","samping/miring","depan/miring","depan/samping","miring/samping","cos = samping/miring."],
+["Nilai sin 45°?","½√2","½√3","½","1","sin 45° = ½√2."],
+["Nilai cos 30°?","½√3","½","½√2","⅓√3","cos 30° = ½√3."],
+["Nilai tan 60°?","√3","⅓√3","1","½√3","tan 60° = (½√3)/(½) = √3."],
+["Nilai tan 30°?","⅓√3","√3","½","1","tan 30° = ½/(½√3) = ⅓√3."],
+["Nilai sin 0° + cos 90°?","0","1","2","½","0 + 0 = 0."],
+["Nilai sin 30° + cos 60°?","1","½","0","√3","½ + ½ = 1."],
+["Nilai 2 × sin 60°?","√3","½√3","2√3","1","2 × ½√3 = √3."],
+["Depan = 5, samping = 12. Nilai tan θ?","5/12","12/5","5/13","12/13","tan = depan/samping = 5/12."],
+["Depan = 6, samping = 8. Nilai sin θ?","3/5","4/5","3/4","5/3","Miring = √(36+64) = 10, sin = 6/10 = 3/5."],
+["Jika sin θ = 3/5 dan θ lancip, nilai cos θ?","4/5","3/4","5/4","2/5","Samping = √(25−9) = 4, cos = 4/5."],
+["Sisi miring 10 cm, θ = 30°. Panjang sisi depan?","5 cm","10 cm","5√3 cm","20 cm","depan = 10 × sin 30° = 5 cm."],
+["Jarak ke pohon 8 m, sudut elevasi dari tanah 45°. Tinggi pohon?","8 m","4 m","8√2 m","16 m","tinggi = 8 × tan 45° = 8 m."],
+["Jika cos θ = ½ dan θ lancip, maka θ = …","60°","30°","45°","90°","cos 60° = ½."]
+];
+const JUMP={4:25,13:46,33:52,42:63,50:69,62:81,74:92,27:5,40:3,54:31,66:45,76:58,89:53,99:41};
+const $=id=>document.getElementById(id);
+const show=id=>$(id).classList.add('show'),hide=id=>$(id).classList.remove('show');
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+const mix=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+let P=[],turn=0,game=0,busy=true,deck=[];
+
+function xy(n){const i=n-1,r=i/10|0,c=r%2?9-i%10:i%10;return[c*10+5,95-r*10]}
+
+function board(){
+  for(let row=9;row>=0;row--)for(let k=0;k<10;k++){
+    const n=row*10+(row%2?10-k:k+1),d=document.createElement('div');
+    d.className='c'+((row+k)%2?' a':'')+(n==100?' f':'');
+    d.textContent=n==100?'100🏁':n;$('cells').appendChild(d);
+  }
+  let s='';const colors=['#2a9d4b','#e5383b','#f77f00','#8e44ad'];let ci=0;
+  const line=(a,b,c,d,col,w)=>`<line x1="${a}" y1="${b}" x2="${c}" y2="${d}" stroke="${col}" stroke-width="${w}" stroke-linecap="round"/>`;
+  for(const [a,b] of Object.entries(JUMP)){
+    const [x,y]=xy(+a),[u,v]=xy(b),L=Math.hypot(u-x,v-y),nx=-(v-y)/L*2,ny=(u-x)/L*2;
+    if(b>+a){
+      for(const k of[1,-1])s+=line(x+nx*k,y+ny*k,u+nx*k,v+ny*k,'#b7791f',1);
+      for(let t=3;t<L;t+=3.5){const px=x+(u-x)*t/L,py=y+(v-y)*t/L;s+=line(px+nx,py+ny,px-nx,py-ny,'#b7791f',.7)}
+    }else{
+      const col=colors[ci++%4],mx=(x+u)/2,my=(y+v)/2;
+      const d=`M${x} ${y}Q${(x+mx)/2+nx*4} ${(y+my)/2+ny*4} ${mx} ${my}T${u} ${v}`;
+      s+=`<path d="${d}" fill="none" stroke="${col}" stroke-width="2.2" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#ffe66d" stroke-width=".7" stroke-dasharray="1 2"/><circle cx="${x}" cy="${y}" r="2.4" fill="${col}"/>`;
+      for(const k of[-1,1])s+=`<circle cx="${x+k}" cy="${y-.6}" r=".7" fill="#fff"/><circle cx="${x+k}" cy="${y-.6}" r=".3"/>`;
+    }
+  }
+  $('art').innerHTML=`<g opacity=".8">${s}</g>`;
+  $('die').innerHTML='<i></i>'.repeat(9);face(1);
+}
+function face(n){const m={1:[4],2:[2,6],3:[2,4,6],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]};[...$('die').children].forEach((e,i)=>e.className=m[n].includes(i)?'on':'')}
+
+function render(){
+  $('players').innerHTML=P.map((p,i)=>`<div class="pl ${i==turn?'on':''}"><b>${i?'🟣':'🔴'} Pemain ${i+1}${p.skip?' ⏸️':''}</b><span>Kotak ${p.pos}<br>⭐ ${p.score} poin</span></div>`).join('');
+  P.forEach((p,i)=>{const[x,y]=xy(p.pos),o=P.length>1?(i?1.5:-1.5):0;p.el.style.left=x-3.2+o+'%';p.el.style.top=y-3.2+'%'});
+}
+const say=t=>$('msg').textContent=t;
+
+function start(n){
+  game++;turn=0;busy=false;deck=[];
+  document.querySelectorAll('.p').forEach(e=>e.remove());
+  P=Array.from({length:n},(_,i)=>{const el=document.createElement('div');el.className='p p'+i;el.textContent=i+1;$('board').appendChild(el);return{pos:1,score:0,right:0,total:0,skip:false,el}});
+  ['start','quiz','win'].forEach(hide);
+  $('die').classList.remove('roll');face(1);$('roll').disabled=false;
+  render();say('Pemain 1, lempar dadu!');
+}
+
+function ask(p,title){
+  return new Promise(done=>{
+    if(!deck.length)deck=mix(Q);
+    const [q,ans,a,b,c,why]=deck.pop();let good=false;
+    $('qh').textContent=title;$('qt').textContent=q;$('ex').textContent='';$('opts').innerHTML='';$('next').hidden=true;
+    for(const o of mix([ans,a,b,c])){
+      const btn=document.createElement('button');btn.textContent=o;
+      btn.onclick=()=>{
+        good=o===ans;p.total++;if(good){p.right++;p.score+=10}
+        for(const x of $('opts').children){x.disabled=true;if(x.textContent===ans)x.className='ok'}
+        if(!good)btn.className='no';
+        $('ex').textContent=(good?'✅ Benar! +10 poin. ':'❌ Belum tepat. ')+'Pembahasan: '+why;
+        $('next').hidden=false;render();
+      };
+      $('opts').appendChild(btn);
+    }
+    $('next').onclick=()=>{hide('quiz');done(good)};
+    show('quiz');
+  });
+}
+
+$('roll').onclick=async()=>{
+  if(busy)return;busy=true;$('roll').disabled=true;
+  const id=game,p=P[turn],name='Pemain '+(turn+1);
+  $('die').classList.add('roll');
+  for(let i=0;i<8;i++){face(1+(Math.random()*6|0));await wait(90);if(id!==game)return}
+  const n=1+(Math.random()*6|0);face(n);$('die').classList.remove('roll');
+  say(`${name} mendapat angka ${n}.`);
+  const target=Math.min(100,p.pos+n);
+  while(p.pos<target){p.pos++;render();await wait(260);if(id!==game)return}
+  const to=JUMP[p.pos];
+  if(to){
+    const text=to>p.pos?`🪜 Hore! Naik tangga ke kotak ${to}.`:`🐍 Ups! Digigit ular, turun ke kotak ${to}.`;
+    say(text);await wait(900);if(id!==game)return;
+    p.pos=to;render();await wait(600);if(id!==game)return;
+  }
+  if(p.pos===100){
+    p.score+=50;render();
+    $('wt').textContent=name+' mencapai kotak 100!';
+    $('ws').innerHTML=P.map((x,i)=>`Pemain ${i+1}: ${x.score} poin (${x.right}/${x.total} benar)`).join('<br>')+'<br>Bonus finis +50 poin.';
+    show('win');return;
+  }
+  let note='';
+  if(!await ask(p,`${name} di kotak ${p.pos}`)){
+    if(id!==game)return;
+    if(!await ask(p,'🔥 Soal tantangan')){
+      if(P.length>1){p.skip=true;note=`${name} kehilangan 1 giliran. `}
+      else{p.pos=Math.max(1,p.pos-3);note='Mundur 3 kotak. '}
+    }else note='Tantangan berhasil! ';
+  }
+  if(id!==game)return;
+  turn=(turn+1)%P.length;
+  while(P[turn].skip){P[turn].skip=false;note+=`Giliran Pemain ${turn+1} dilewati. `;turn=(turn+1)%P.length}
+  render();say(note+`Giliran Pemain ${turn+1}.`);
+  busy=false;$('roll').disabled=false;
+};
+$('again').onclick=()=>{cancel.remove();hide('win');show('start')};
+// Menu ulang dapat dibatalkan
+const cancel=document.createElement('button');cancel.textContent='Kembali ke permainan';
+cancel.onclick=()=>hide('start');
+board();
+document.querySelector('aside button[onclick*=start]').addEventListener('click',()=>{if(P.length)$('start').firstElementChild.appendChild(cancel)});
+</script>
+</body>
+</html>
